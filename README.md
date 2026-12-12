@@ -16,3 +16,7 @@ En n8n: Workflows, menú, Import from file. Después asigna tus propias credenci
 
 ## Demostración
 `Demo_U3_Reservas_WhatsApp.mp4`: recorrido de 40 segundos armado con capturas reales de las pruebas (no es una grabación en vivo): conversación, correo de aprobación, confirmación, registro en la hoja, rechazo y modelo de respaldo.
+
+## Probar el flujo
+Número de WhatsApp de prueba: **+52 1 55 2781 3634**, vigente hasta el 26 de diciembre de 2026.
+Usa solo datos inventados (nombre, correo y teléfono ficticios). Cada reserva espera la aprobación del responsable, así que la confirmación puede tardar; si no responde en 12 horas se registra como no aprobada.

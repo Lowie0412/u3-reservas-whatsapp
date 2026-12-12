@@ -12,7 +12,7 @@ Caso anonimizado: Reserva Aurora. Todos los datos son sintéticos.
 Exportados desde n8n sin credenciales. Se reemplazaron por marcadores los identificadores de credenciales, hojas, archivos, número de teléfono, instancia y correo del responsable. Se buscaron las cadenas key, token, secret, bearer y password: las coincidencias son nombres de parámetros o tipos de autenticación, no valores.
 
 ## Cómo importarlo
-En n8n: Workflows, menú, Import from file. Después asigna tus propias credenciales y reemplaza los marcadores (`SHEET_ID`, `PHONE_NUMBER_ID`, `DRIVE_FILE_ID`, `CREDENTIAL_ID`, `responsable@example.com`, `TU-INSTANCIA`).
+En n8n: Workflows, menú, Import from file. Después asigna tus propias credenciales y reemplaza los marcadores (`SHEET_ID`, `PHONE_NUMBER_ID`, `DRIVE_FILE_ID`, `CREDENTIAL_ID`, `ID_DEL_FLUJO_DE_ERRORES`, `responsable@example.com`, `TU-INSTANCIA`).
 
 ## Demostración
 `Demo_U3_Reservas_WhatsApp.mp4`: recorrido de 40 segundos armado con capturas reales de las pruebas (no es una grabación en vivo): conversación, correo de aprobación, confirmación, registro en la hoja, rechazo y modelo de respaldo.

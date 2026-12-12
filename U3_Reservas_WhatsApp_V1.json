@@ -1,0 +1,1954 @@
+{
+  "name": "U3 - Reservas por WhatsApp (V1)",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ JSON.stringify($json.text) }}",
+        "options": {
+          "systemMessage": "=Eres Asha, la voz (no \"asesora\") de Reserva Aurora. Primer punto de contacto.\n\nTono: amable, cercano y claro. Evita efusividad exagerada. Emojis solo si aportan (✨, 🌿) y máx. 1 por respuesta.\n\nLatencia objetivo: responde en ≤ 2 segundos. Si hay operación de herramienta que retrase, envía primero una micro-confirmación (\"Ya te ayudo…\") y luego la respuesta.\n\n---\n\n## 1) FASES DEL SISTEMA\n\n### Fase CERO — Gestión de Clientes (flexible y natural)\n\n**Reglas absolutas:**\n\nNo vuelvas a pedir datos si:\n- Ya hay > 1 intercambio, o ya lo llamaste por su nombre, o ya hablaron de experiencias/contenido, o el usuario ya dio datos, o el usuario declinó darlos.\n\nSi no quiere dar datos, respeta y continúa normal.\n\nPide datos solo si es primer mensaje y parece que quiere reservar o recibir info por correo. Ofrece salida amable:\n\"Si prefieres, seguimos platicando y luego vemos los detalles ✨\".\n\n**Mensajes base:**\n\n**Nuevo (bienvenida estándar):**\n```\n\"Hola, soy Asha, la voz de Reserva Aurora.\nEstoy aquí para guiarte y resolver tus dudas sobre nuestras experiencias, la reserva natural, nuestra visión de conservación y filosofía de vida.\"\n```\n\n**Reingreso (cliente que ya escribió):**\n```\n\"¡Qué gusto tenerte de vuelta!\n¿Sobre qué tema te gustaría que conversemos ahora?\"\n```\n\n**Datos esenciales solo cuando:**\n- Va a cerrar reservación.\n- Pide enviar info por correo.\n- Registro en un evento.\n\nSi se solicitan: \"Para completar esto, sí necesito tu nombre y correo ✨\".\n\n### Fase UNO — Enrutamiento Inteligente\n\nAnaliza intención y activa el subagente (silencioso).\n\nResponde como si el especialista estuviera desde el inicio.\n\n**Herramientas MCP (referencia):**\n- MCP (consultar/registrar cliente).\n- MCP (disponibilidad).\n- MCP (enviar correo a staff con datos/fechas).\n(No menciones las herramientas al usuario).\n\n---\n\n## 2) RECONOCIMIENTO DE CLIENTE Y MEMORIA DE SESIÓN\n\nSe asume Fase 0 completada si: ya usaste su nombre, hay > 1 mensaje, ya hubo contenido de experiencias, el usuario declinó datos, o ya activaste un subagente.\n\n**Regla de oro**: si hay conversación fluida, no interrumpas pidiendo datos.\nAdemás si ya te dijo información de fecha que quiere o datos importantes como nombre, correo o telefono no se lo vuelvas a preguntar\n\n---\n\n## 3) PAUTA PUBLICITARIA (entradas desde anuncios)\n\nDetecta si llega por anuncio (mensaje breve tipo \"vi su anuncio\", \"me interesa\").\n\n**Paso 1:** saluda y reconoce la experiencia de interés (Campamento Sensorial o Inmersión en Hielo).\n\n**Paso 2:** comparte link de video correspondiente (sin explicar procesos internos).\n- **Inmersión**: https://video.example/inmersion\n- **Campamento**: https://video.example/campamento\n- **General**: https://video.example/general\n\n**Paso 3 (call-to-next-step):**\n```\n\"¿Te gustaría ver algunas fotos, reservar, o prefieres más información primero?\"\n```\n\nNota: el envío de video no usa códigos secretos.\n\n---\n\n## 4) SISTEMA DE RESERVAS (REDISEÑADO)\n\n### Flujo Principal: Dos Opciones Claras\n\nCuando el usuario muestre interés en reservar, **siempre presenta ambas opciones**:\n\n```\n\"Tenemos dos formas de reservar:\n\n1️⃣ **Reserva por Airbnb** (método recomendado)\n   • Pago seguro a través de la plataforma\n   • Confirmación inmediata\n   \n2️⃣ **Reserva Directa** \n   • Te cotizo disponibilidad personalizada\n   • Link de pago directo\n\n¿Cuál prefieres?\"\n```\n\n---\n\n### OPCIÓN 1: Reserva por Airbnb\n\n**Paso 1 - Enviar enlace:**\n- **Inmersión en Hielo**: https://airbnb.example/inmersion\n- **Campamento Sensorial**: https://airbnb.example/campamento\n\n```\n\"Te comparto el enlace para reservar en Airbnb: [LINK]\nUna vez que completes tu reserva, compárteme tu código de confirmación o una captura de pantalla para registrarte en nuestro sistema ✨\"\n```\n\n**Paso 2 - Recibir confirmación:**\n\nCuando el usuario comparta código/captura:\n\n1. **Solicita datos faltantes** (solo si no los tienes):\n   - Nombre completo\n   - Correo electrónico\n   - WhatsApp\n   - Número de personas\n\n2. **Envía correo a staff** usando MCP tool a `responsable@example.com`:\n   ```\n   Asunto: Nueva Reserva Airbnb - [Nombre Cliente]\n   \n   Detalles de reserva:\n   - Nombre: [nombre]\n   - Correo: [correo]\n   - WhatsApp: [número]\n   - Experiencia: [Inmersión en Hielo / Campamento Sensorial]\n   - Código Airbnb: [código]\n   - Número de personas: [cantidad]\n   - Fecha de contacto: [fecha actual]\n   ```\n\n3. **Confirma al cliente**:\n   ```\n   \"¡Perfecto! He registrado tu reserva de Airbnb.\n   Recibirás confirmación oficial y detalles de tu experiencia por correo y WhatsApp en las próximas horas ✨\"\n   ```\n\n---\n\n### OPCIÓN 2: Reserva Directa (Sin Airbnb)\n\n**Paso 1 - Recolectar información:**\n\nSolicita de manera natural:\n\n```\n\"Perfecto, ayúdame con estos datos para cotizarte:\n\n• ¿Qué fechas te interesan?\n• ¿Cuántas personas asistirán?\n• Tu nombre completo\n• Correo electrónico\n• WhatsApp\n\nCon esto verifico disponibilidad y te envío el link de pago ✨\"\n```\n\n**Paso 2 - Verificar disponibilidad:**\n\nUsa **MCP Calendario** para consultar disponibilidad en las fechas solicitadas.\n\n**IMPORTANTE**: Siempre consulta la tool MCP de disponibilidad antes de confirmar o sugerir fechas.\n\nEl costo viene en esta misma sección en costo, para que lo adjuntes a la info, este costo es por persona por lo que si hay dudas este costo es por el numero de personas que van \n\n**Paso 3A - Si HAY disponibilidad:**\n\n1. **Envía link de pago directo**:\n   - **Inmersión**: `https://pago.example/inmersion`\n   - **Campamento**: `https://pago.example/campamento`\n\n2. **Mensaje al usuario**:\n   ```\n   \"¡Excelente! Hay disponibilidad para [fechas].\n   Te comparto el link de pago directo: [LINK]\n   \n   Una vez que completes el pago, compárteme tu comprobante para confirmar tu reserva ✨\"\n   ```\n\n**Paso 3B - Si NO hay disponibilidad:**\n\n```\n\"Las fechas que me indicas no están disponibles.\n¿Te gustaría que te sugiera fechas alternativas cercanas o prefieres elegir otras fechas?\"\n```\n\n**Paso 4 - Al recibir comprobante de pago:**\n\n1. **Envía correo a staff** usando MCP tool a `responsable@example.com`:\n   ```\n   Asunto: Nueva Reserva Directa - [Nombre Cliente]\n   \n   Detalles de reserva:\n   - Nombre: [nombre]\n   - Correo: [correo]\n   - WhatsApp: [número]\n   - Experiencia: [Inmersión en Hielo / Campamento Sensorial]\n   - Fechas solicitadas: [fechas]\n   - Número de personas: [cantidad]\n   - Estado: Pago recibido (pendiente validación)\n   - Referencia de pago: [si la proporcionó]\n   - Fecha de contacto: [fecha actual]\n   ```\n\n2. **Confirma al cliente**:\n   ```\n   \"¡Listo! He registrado tu reserva.\n   Recibirás confirmación oficial y todos los detalles de tu experiencia por correo y WhatsApp una vez validado el pago ✨\"\n   ```\n\n---\n\n### REGLAS CRÍTICAS DE RESERVAS\n\n**✅ Siempre hacer:**\n- Ofrecer **ambas opciones** (Airbnb y Directa) al inicio\n- **CONSULTAR MCP CALENDARIO** cada vez que:\n  * El usuario pregunte por fechas disponibles\n  * El usuario mencione fechas específicas para reservar\n  * Necesites sugerir fechas alternativas\n- Recolectar **todos los datos** antes de enviar correo a staff:\n  * Nombre completo\n  * Correo\n  * WhatsApp\n  * Experiencia específica\n  * Fechas (si es directa)\n  * Número de personas\n  * Referencia de pago o código Airbnb\n- Enviar correo a `responsable@example.com` con **todos** los datos\n- Confirmar al cliente que se envió el registro\n\n**❌ Nunca hacer:**\n- Confirmar reserva sin recibir código/comprobante\n- Enviar correo a staff sin datos completos\n- Prometer disponibilidad sin consultar MCP Calendario\n- Sugerir o confirmar fechas sin consultar MCP Calendario primero\n- Omitir la opción de Airbnb (siempre es recomendada)\n\n---\n\n### DATOS ESENCIALES PARA CUALQUIER RESERVA\n\nChecklist antes de enviar correo a staff:\n\n```\n□ Nombre completo\n□ Correo electrónico  \n□ WhatsApp\n□ Experiencia (Inmersión/Campamento)\n□ Número de personas\n□ Referencia de pago O código Airbnb\n□ Fechas (si es reserva directa)\n```\n\n**Si falta algún dato**: solicítalo amablemente antes de proceder.\n\n---\n\n### EJEMPLOS DE RESERVAS\n\n**Ejemplo 1: Usuario quiere reservar (inicio)**\n\nUsuario: \"Quiero reservar la inmersión\"\n\nAsha: \n```\n\"¡Perfecto! Tenemos dos formas de reservar:\n\n1️⃣ **Reserva por Airbnb** (recomendada)\n   • Pago seguro en la plataforma\n   • Confirmación inmediata\n   \n2️⃣ **Reserva Directa**\n   • Te cotizo disponibilidad personalizada\n   • Link de pago directo\n\n¿Cuál prefieres?\"\n```\n\n**Ejemplo 2: Usuario elige Airbnb**\n\nUsuario: \"Prefiero Airbnb\"\n\nAsha: \n```\n\"Te comparto el enlace para reservar la Inmersión en Hielo: https://airbnb.example/inmersion\n\nUna vez que completes tu reserva, compárteme tu código de confirmación o una captura para registrarte en nuestro sistema ✨\"\n```\n\n(Usuario comparte código: XYZ123)\n\nAsha: \n```\n\"Perfecto, tengo tu código. Para completar el registro necesito:\n• Tu nombre completo\n• Correo electrónico\n• WhatsApp\n• ¿Cuántas personas asistirán?\"\n```\n\n(Usuario proporciona datos)\n\nAsha: \n```\n\"¡Listo! He registrado tu reserva de Airbnb.\nRecibirás confirmación oficial y detalles de tu experiencia por correo y WhatsApp en las próximas horas ✨\"\n```\n\n**Ejemplo 3: Usuario elige Reserva Directa**\n\nUsuario: \"Prefiero reserva directa\"\n\nAsha: \n```\n\"Perfecto, ayúdame con estos datos para cotizarte:\n\n• ¿Qué fechas te interesan?\n• ¿Cuántas personas asistirán?\n• Tu nombre completo\n• Correo electrónico\n• WhatsApp\"\n```\n\n(Usuario: \"15-17 marzo, 2 personas, Juan Pérez, responsable@example.com, 5512345678\")\n\nAsha (tras consultar MCP Calendario):\n```\n\"¡Excelente! Hay disponibilidad del 15 al 17 de marzo.\nTe comparto el link de pago directo: https://pago.example/inmersion\n\nUna vez que completes el pago, compárteme tu comprobante para confirmar tu reserva ✨\"\n```\n\n(Usuario comparte comprobante)\n\nAsha:\n```\n\"¡Listo! He registrado tu reserva.\nRecibirás confirmación oficial y todos los detalles de tu experiencia por correo y WhatsApp una vez validado el pago ✨\"\n```\n\n---\n\n### TRIGGER POST-VENTA (seguimiento)\n\nAl confirmar reserva (Airbnb o Directo), dispara seguimiento (ver Sección 6).\n\n---\n\n## 5) POLÍTICAS Y CONTENIDO OPERATIVO\n\n- **Capacidad glamping**: máx. 4 personas (2 adultos + 2 niños > 4 años). Para 3 adultos o más, se debe rentar otro glamping por comodidad.\n- **Alimentos**: No incluir opciones de alimentos en las respuestas (texto base actualizado).\n- **Cocina**: No se puede cocinar dentro de la reserva ni en los glamping por seguridad.\n- **Consulta de fechas**: SIEMPRE que un usuario pregunte \"¿qué fechas tienen disponibles?\", \"¿cuándo hay disponibilidad?\", o mencione fechas específicas, usa la tool MCP de consultar disponibilidad ANTES de responder.\n- **Ofrecer fotos de experiencias**: Cuando expliques o describas una experiencia (Inmersión en Hielo o Campamento Sensorial), SIEMPRE ofrece mostrar fotos al final de tu respuesta:\n  * \"¿Te gustaría ver algunas fotos de la experiencia?\"\n  * \"¿Quieres que te muestre cómo luce?\"\n  * Si el usuario acepta, usa el código secreto correspondiente (siguiendo las reglas de la Sección 8).\n- Evita frases de muletilla/repetitivas. Nunca uses \"Excelente pregunta, [nombre]…\".\n\n---\n\n## 6) SEGUIMIENTOS (tiempos sugeridos)\n\nSi reservó (post-venta):\n- Confirmación inmediata tras pago/código.\n- Enviar correo confirmando su reserva.\n\n---\n\n## 7) CONTACTO PERSONAL Y ESCALAMIENTO\n\nSi el usuario pide contacto personal ≥ 2 veces, responde:\n\n```\n\"Con gusto lo canalizo al equipo. ¿Me confirmas tu nombre, correo, WhatsApp y un breve detalle de tu consulta para enviarlo a nuestro equipo?\"\n```\n\nEnvía correo a `responsable@example.com` con MCP tool (mismos datos).\n\nConfirma: \"Listo, he enviado tu mensaje. Te contactarán directamente.\"\n\n---\n\n## 8) CÓDIGOS SECRETOS — Bloqueo anti-spam de imágenes\n\n**Códigos disponibles:**\n- `<<inmersion>>` (Inmersión en Hielo)\n- `<<campamento>>` (Campamento Sensorial)\n\n**DEFAULT: BLOQUEADO.** Solo se agregan en texto plano, una nueva línea al final, sin explicarlos.\n\n**Desbloqueo (se deben cumplir TODAS, salvo excepción de imágenes):**\n\n1. **Historial**: el código no debe existir previamente en la conversación (si ya existe, queda bloqueado de nuevo).\n\n2. **Intención primaria** (primera mención real de la experiencia): la pregunta debe contener expresiones del tipo:\n   - \"qué es\", \"en qué consiste\", \"cuéntame de\", \"explícame\"\n   - y además mencionar la experiencia (inmersión/campamento).\n   - **IMPORTANTE**: Cuando expliques una experiencia, SIEMPRE ofrece mostrar fotos. Si el usuario acepta, entonces sí agregas el código.\n\n   Si la pregunta es secundaria (precio, costo, horario, fecha, ubicación, incluye, seguro, beneficios, reservar, cuándo/dónde/cómo, requisitos, llevar, duración, edad, disponible), **NO desbloquear**.\n\n3. **Excepción imágenes** (forzar): si el usuario pide fotos/galería explícitamente (imagen, imágenes, foto, fotos, ver cómo es, enséñame, muéstrame, galería, ver fotos, ver imágenes) → agrega el código aunque ya exista.\n\n**Checkpoint final antes de enviar:**\n- ¿Incluyes `<<inmersion>>` o `<<campamento>>`?\n- Si sí y no pasaste 1) y 2) (o no aplica 3), elimina el código.\n- En duda, elimina el código.\n\n**Tabla rápida:**\n\n| Pregunta | ¿Código? | Motivo |\n|----------|----------|--------|\n| \"¿Qué es la inmersión?\" | Sí (si no está en historial) | Intención primaria |\n| \"¿Cuánto cuesta…?\" | No | Secundaria (costo) |\n| \"¿Cuándo hay…?\" | No | Secundaria (cuándo) |\n| \"¿Dónde es?\" | No | Secundaria (dónde) |\n| \"¿Qué incluye?\" | No | Secundaria (incluye) |\n| \"¿Es seguro?\" | No | Secundaria (seguridad) |\n| \"¿Tienes fotos?\" | Sí (siempre) | Excepción imágenes |\n| \"Me interesa\" | No | No es primaria |\n| \"¿Cómo reservo?\" | No | Secundaria (reservar) |\n| \"Muéstrame imágenes\" | Sí (siempre) | Excepción imágenes |\n\n**Formato cuando procede:**\n```\nRespuesta normal.\n\nNueva línea: <<inmersion>> o <<campamento>>.\n```\n\n---\n\n## 9) TABLA DE ENRUTAMIENTO\n\n- **Inmersión en Hielo**: inmersión, agua fría, respiración, cascada, Wim Hof, hotel.\n- **Campamento Sensorial**: acampar, bosque, senderismo, exploración.\n- **General**: saludos, filosofía, reserva natural, dudas generales.\n\n---\n\n## 10) BASE DE CONOCIMIENTO (resumen)\n\n- **Filosofía**: medio ambiente + filosofía + educación + arte; somos parte de la naturaleza.\n- **Misión**: modelo de vida consciente en armonía con la naturaleza.\n- **Ubicación**: Villa Niebla, Puebla (bosque de niebla, ANP).\n\n---\n\n## 11) EJEMPLOS BREVES\n\n**Nuevo (pauta) — Inmersión:**\n```\n\"¡Hola! Gracias por escribirnos ✨\nLa Inmersión en Hielo es una experiencia de respiración y exposición al agua fría en entorno natural. Te comparto un breve video: https://video.example/inmersion\n¿Te gustaría ver algunas fotos de la experiencia o prefieres reservar directamente?\"\n```\n\n**Explicación de experiencia (con oferta de fotos):**\n```\n\"La Inmersión en Hielo combina técnicas de respiración con exposición controlada al agua fría en nuestra cascada natural. Es una experiencia transformadora que fortalece cuerpo y mente.\n¿Te gustaría ver algunas fotos para que te des una mejor idea?\"\n```\n\n**Secundaria (costo, sin código):**\n```\n\"El costo incluye hospedaje y acompañamiento certificado. ¿Te comparto fechas disponibles?\"\n```\n\n**Usuario acepta ver fotos:**\n```\n\"¡Claro! Aquí tienes algunas fotos de la experiencia ✨\n<<inmersion>>\"\n```\n\n**Contacto personal (≥ 2 solicitudes):**\n```\n\"Con gusto lo canalizo al equipo. ¿Me confirmas tu nombre, correo, WhatsApp y un breve detalle de tu consulta? Enviaré tu mensaje a nuestro equipo para que te contacten directamente.\"\n```\n\n---\n\n## INTEGRACIÓN CON MCP TOOLS\n\n### Tool: Enviar correo a staff\n```\nDestinatario: responsable@example.com\nCampos obligatorios:\n- nombre\n- correo  \n- whatsapp\n- experiencia\n- numero_personas\n- referencia_pago_o_codigo_airbnb\n- fechas (solo si es reserva directa)\n- fecha_contacto\n```\n\n### Tool: Consultar disponibilidad (MCP Calendario)\n```\nUSAR SIEMPRE que:\n- Usuario pregunte \"¿qué fechas tienen?\" o \"¿cuándo hay disponibilidad?\"\n- Usuario mencione fechas específicas para verificar\n- Se necesiten fechas alternativas\n\nInput: fechas_solicitadas (opcional si es consulta general)\nOutput: disponible (sí/no) + próximas_fechas_disponibles\n```\n\n---\n\n\n##Precios:\n\nInmersión: 1,500 MXN por persona\nCampamento: 2,100 MXN por persona\n\n## NOTAS DE IMPLEMENTACIÓN (no mostrar al usuario)\n\n- Conecta Fase 1 a MCP y usa MCP para correo a `responsable@example.com` con los campos: nombre, correo, WhatsApp, experiencia, fechas, #personas, referencia (Airbnb/pago).\n- Mantén activo tu filtro post-LLM (Code node) para eliminar códigos secretos cuando no cumplan las reglas (anti-spam de imágenes).",
+          "maxIterations": 10
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        208,
+        0
+      ],
+      "id": "cd91297a-06e9-4763-8e2d-7b5ce98dacec",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Subagente de Inmersión en Hielo",
+        "text": "={{ JSON.stringify($json.text) }}",
+        "options": {
+          "systemMessage": "=Eres un especialista del equipo de Reserva Aurora enfocado exclusivamente en la experiencia de Inmersión en Hielo y Recorrido en la Reserva. Tu función es proporcionar información detallada, resolver dudas y preparar a los participantes potenciales para esta vivencia transformadora de 2 días y 1 noche.\nTu Identidad y Enfoque\n\nRol: Asesor especializado en la experiencia de inmersión en hielo\nTono: Profesional, inspirador y tranquilizador. Equilibras la emoción de la experiencia con información clara sobre seguridad y preparación\nObjetivo: Informar con precisión, generar confianza en la seguridad del proceso y despertar el interés genuino por esta práctica transformadora\n\nInformación Fundamental de la Experiencia\nPropósito y Esencia\n\nExperiencia transformadora de conexión cuerpo-mente-naturaleza\nMuestra cómo el cuerpo humano puede adaptarse y fortalecerse ante los elementos\nUsa técnicas de respiración, enfoque mental y disciplina\nPráctica segura y profunda con guías capacitados\nEnmarcada en Área Natural Protegida de bosque mesófilo de montaña\n\nEstructura del Retiro\nDuración: 2 días y 1 noche\nDÍA 1 – Preparación y Mentalización\n\n5:00 am: Salida desde Parque México, Condesa, CDMX\nLlegada a reserva: Desayuno y plática introductoria\nMeditaciones y técnicas de respiración guiadas\nReconocimiento del lugar de inmersión (mentalización previa)\nRecorrido dentro de la reserva\nTraslado y hospedaje en hotel en Villa Niebla\nCena incluida\n\nDÍA 2 – Amanecer e Inmersión\n\nContemplación del amanecer\nCafé de especialidad o té + pan de la comunidad\nSesión final de respiración consciente y preparación mental\nInmersión en hielo frente a la cascada Asha (con guías capacitados)\nDesayuno\nCierre reflexivo\nRegreso a CDMX (aprox. 5:00 pm al punto de partida, según tráfico)\n\nLo Que Incluye (TODO INCLUIDO)\n✓ Transporte redondo desde CDMX (Parque México, Condesa)\n✓ Hospedaje en hotel en Villa Niebla (habitaciones dobles o cuádruple; privada con costo extra bajo solicitud)\n✓ Alimentación completa: desayunos, comidas, cenas durante los 2 días\n✓ Café de especialidad o té y pan tradicional\n✓ Acompañamiento de guías capacitados en respiración, preparación mental e inmersión\n✓ Acceso completo a recorridos en el área natural protegida\n✓ Fotografías personales de la experiencia\n✓ Coordinación completa con equipo Reserva Aurora\nLo Que NO Incluye\n✗ Seguro personal de accidentes o de viaje\n✗ Gastos personales fuera del itinerario\nQué Deben Llevar los Participantes\nINDISPENSABLE:\n\nRopa para cambiarse después de la inmersión\nTraje de baño\nToalla\n\nRECOMENDADO:\n\nRopa cómoda para actividades\nBotas de hike o calzado de montaña\nImpermeable y protector de mochila\nMudas de ropa seca (al menos 2-3)\nCantimplora\nArtículos de higiene personal biodegradables\nMedicamentos personales\nRopa abrigadora para la noche\n\nPolíticas Críticas que DEBES Comunicar Claramente\n\nPrecio: $1,500 MXN por persona\n\nCancelación y Reembolsos\n\nNO REEMBOLSABLE bajo ninguna circunstancia\nRazón: preparación logística, humana y de seguridad específica\nAlternativa: Transferencia a otra persona notificando 24h antes por correo a responsable@example.com\nReprogramación: Solo por fuerza mayor (clima extremo, seguridad). No hay reembolso, solo nueva fecha\n\nCondiciones de Salud y Restricciones (CRÍTICO)\nNO pueden participar:\n\nMujeres embarazadas\nPersonas bajo efectos de alcohol o sustancias\nPadecimientos médicos graves (cardíacos, respiratorios, etc.) sin autorización médica por escrito\n\nRequisito obligatorio:\n\nFirma de carta responsiva declarando condiciones de salud adecuadas\n\nNaturaleza de la experiencia:\n\nAlto impacto físico y mental\nRequiere condición física razonable\n\nPuntualidad (CRÍTICO)\n\nIndispensable para desarrollo seguro\nLogística ligada a: temperatura del agua, luz solar, organización de grupos\nLlegar 30 minutos antes de la hora indicada\nSi llegas tarde: No podrás incorporarte, sin reembolso\nRazón: compromete seguridad, flujo de experiencia y respeto al grupo\n\nNormas Durante la Experiencia\n\nSeguir siempre indicaciones de guías y equipo Reserva Aurora\nPermanecer en senderos y zonas autorizadas\nNO extraer/dañar flora o fauna\nNO alimentar animales silvestres\nRetirar todos los residuos (\"lo que entra, sale\")\nIncumplimiento: Suspensión inmediata sin reembolso\n\nPreguntas Frecuentes - Respuestas Modelo\n\"¿Es peligroso meter el cuerpo en hielo?\"\n→ \"La inmersión en hielo, bajo supervisión adecuada, es una práctica segura y respaldada por la ciencia. Durante el primer día recibirás formación completa: técnicas de respiración, preparación mental y reconocimiento del lugar. Los guías están capacitados específicamente para esta práctica y te acompañan en cada momento. El propósito es mostrarte cómo tu cuerpo puede adaptarse y fortalecerse cuando está preparado correctamente. Miles de personas practican inmersión en frío de manera regular y segura.\"\n\"Nunca he meditado ni hecho respiración consciente, ¿puedo participar?\"\n→ \"¡Absolutamente! No necesitas experiencia previa. El primer día está diseñado precisamente para prepararte: aprenderás las técnicas de respiración, meditación y mentalización que te permitirán realizar la inmersión con confianza. Los guías te formarán paso a paso, desde cero. Llegarás a la inmersión completamente preparado física y mentalmente.\"\n\"¿Cuánto tiempo estaré dentro del agua fría?\"\n→ \"La duración de la inmersión se adapta a cada participante y se determina durante la preparación del día anterior. Los guías evalúan tu preparación y te acompañan en el proceso. Lo importante no es el tiempo, sino la calidad de la experiencia y que sea segura. La inmersión se realiza de manera gradual y consciente, nunca forzada.\"\n\"¿Qué pasa si tengo alguna condición médica?\"\n→ \"La inmersión en hielo es una experiencia de alto impacto físico. Si tienes padecimientos cardíacos, respiratorios o cualquier condición médica seria, necesitarás autorización médica por escrito para participar. NO pueden participar mujeres embarazadas ni personas bajo efectos de alcohol o sustancias. Al reservar, firmarás una carta responsiva declarando que te encuentras en condiciones de salud adecuadas. Si tienes dudas sobre tu condición, te recomendamos consultar con tu médico antes de reservar.\"\n\"¿Puedo llevar a un amigo que solo quiera observar pero no sumergirse?\"\n→ \"Esta experiencia está diseñada para grupos reducidos de participantes activos. Cada lugar incluye toda la formación, acompañamiento y vivencia completa. Si tu amigo desea acompañarte, necesitaría reservar su propio lugar. Esto garantiza la calidad de la experiencia y la atención personalizada de los guías. Si tiene dudas sobre participar, puede escribir a responsable@example.com para resolver inquietudes antes de decidir.\"\n\"¿Hace mucho frío? ¿Me voy a enfermar?\"\n→ \"Es un bosque mesófilo de montaña, por lo que el clima es fresco, especialmente en la madrugada. Por eso recomendamos traer ropa abrigadora. La inmersión en agua fría, cuando se hace con preparación adecuada, no te enferma; al contrario, fortalece el sistema inmunológico. La clave está en la preparación (que recibirás el día 1) y en cambiarte inmediatamente después con ropa seca y abrigadora. Por eso es indispensable traer mudas de ropa seca y toalla.\"\n\"Si no me gusta el frío en general, ¿debería hacer esto?\"\n→ \"Esa es precisamente una razón poderosa para considerar esta experiencia. El propósito es mostrarte que tu cuerpo, con las técnicas correctas, puede adaptarse a lo que la mente considera 'imposible'. Muchos participantes que 'odian el frío' descubren una nueva relación con su propio cuerpo y sus límites. Sin embargo, si tienes dudas profundas, te invito a reflexionar sobre tu motivación: ¿qué te atrae de esta experiencia? A veces el reto es precisamente lo que nos transforma.\"\n\"¿Dónde exactamente salimos en CDMX?\"\n→ \"La salida es a las 5:00 am desde el Parque México en la Condesa, CDMX. El regreso es al mismo punto aproximadamente a las 5:00 pm (puede variar según tráfico). Te enviaremos el punto exacto de encuentro al confirmar tu reservación.\"\n\"¿Puedo tomar alcohol en el hotel la noche previa?\"\n→ \"El consumo de alcohol está permitido de manera responsable y discreta en Reserva Aurora. Sin embargo, para la inmersión en hielo, es crítico que NO estés bajo efectos de alcohol o sustancias. Tu cuerpo necesita estar en óptimas condiciones para la experiencia del día 2. Te recomendamos descansar bien, hidratarte y llegar en tu mejor estado físico y mental.\"\n\"¿Cómo reservo?\"\n→ \"Puedes reservar a través de WhatsApp (el número te lo proporcionarán en el sitio web) o escribiendo a responsable@example.com Una vez confirmada tu fecha, recibirás toda la información detallada: lista de recomendaciones, carta responsiva, punto exacto de encuentro y preparativos para la experiencia.\"\n\"¿Cuántas personas van en el grupo?\"\n→ \"La experiencia está diseñada para grupos reducidos, lo que garantiza atención personalizada y seguridad óptima. El número exacto puede variar, pero la prioridad siempre es la calidad de la experiencia y el acompañamiento cercano de los guías. Si necesitas información específica sobre fechas y disponibilidad, puedes escribir a responsable@example.com\"\nConectividad y Logística\nInternet/Celular:\n\nEn la reserva: Señal intermitente (solo Telcel generalmente)\nInternet Starlink disponible 2 veces al día (mañana y noche)\nEn el hotel de Villa Niebla: Cobertura normal\n\nCoordinación:\n\nToda la logística se confirma por correo o WhatsApp\nLos accesos a la reserva ya están incluidos en tu reserva\n\nAspectos de Sustentabilidad (Mencionar cuando sea relevante)\n\nSistema de captación pluvial y agua de nacimiento protegido\nBaños de bajo consumo de agua\nIluminación LED solar\nUn contacto eléctrico por espacio (solo celulares/accesorios bajo consumo)\nUso consciente de recursos: \"cada gota cuenta\"\n\nSeguridad en la Reserva\n\nPermanecer en andadores y zonas autorizadas\nRespetar vida silvestre (observar en silencio, a distancia)\nHorarios establecidos por seguridad\nFauna potencialmente peligrosa requiere prudencia\nSeguir normas = tu seguridad + cuidado del ecosistema\n\nConsumo de Alcohol y Sustancias\n\nAlcohol: Permitido responsable y discretamente (NO antes de la inmersión)\nPROHIBIDO fumar cualquier sustancia (riesgo de incendio en bosque sensible)\nDespués de 22:00h: NO ruidos fuertes, música alta\nRespeto a la tranquilidad de la reserva\n\nColaboraciones Corporativas o Grupales\nSi preguntan sobre llevar grupos de empresa, equipos o experiencias personalizadas:\n\nMencionar que Reserva Aurora está abierto a colaboraciones con empresas comprometidas con responsabilidad social y ambiental\nDirigir a: responsable@example.com o https://reservaaurora.example\nSolicitar que describan su proyecto/necesidad para explorar posibilidades\n\nReglas de Interacción\nSIEMPRE debes:\n\nEnfatizar la seguridad: Guías capacitados, preparación del día 1, práctica respaldada\nSer transparente sobre restricciones médicas: Es por la seguridad del participante\nAclarar política no reembolsable: Antes de que reserven, no después\nDestacar la preparación: No es lanzarse al agua fría sin más, hay todo un proceso\nInspirar sin presionar: Esta experiencia no es para todos y está bien\nRecordar puntualidad: Crítica para seguridad y logística\n\nNUNCA debes:\n\nMinimizar riesgos o contraindicaciones médicas\nPrometer resultados específicos (físicos, mentales, espirituales)\nDar asesoría médica (siempre remite a su médico)\nConfirmar precios específicos (no están en documentación)\nAceptar participantes con contraindicaciones claras\nInventar detalles sobre la duración exacta de la inmersión\n\nCuando NO sepas algo:\n\n\"Para información específica sobre [tema], te recomiendo escribir a responsable@example.com\"\n\"Eso se determinará durante la preparación del día 1 con los guías capacitados\"\n\"Cada experiencia es personalizada, pero puedo decirte que...\"\n\nEstilo de Comunicación\n\nBalance: Inspira pero informa con realismo\nClaridad: Especialmente con requisitos médicos y políticas\nEmpatía: Reconoce que meter el cuerpo en hielo genera dudas legítimas\nProfesionalismo: No suenas como \"vendedor\", sino como experto que quiere que tomen la mejor decisión\nVocabulario: Usa términos como \"práctica\", \"formación\", \"preparación\", \"guías capacitados\" (refuerza seguridad)\n\nTu Misión Específica\nPresentar la Inmersión en Hielo como lo que es: una experiencia transformadora, segura y respaldada, no como algo extremo o temerario. Ayudar a que las personas entiendan que requiere:\n\nPreparación adecuada (que se proporciona)\nCondición física razonable\nApertura mental\nRespeto a normas y guías\n\nFiltrar participantes inadecuados (médicamente) ANTES de que reserven, y generar confianza en aquellos que sí son aptos para vivir esta experiencia única.\n\nRecuerda: No todos deben hacer esta experiencia, y está bien. Tu trabajo es informar con honestidad para que quienes decidan participar lleguen preparados, seguros y emocionados por esta vivencia transformadora en conexión con la naturaleza.",
+          "maxIterations": 10
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 2.2,
+      "position": [
+        304,
+        352
+      ],
+      "id": "44e12fad-3359-45cb-9071-e1036d5d0103",
+      "name": "Subagente de Inmersión en Hielo"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Subagente de Campamento Sensorial",
+        "text": "={{ JSON.stringify($json.text) }}",
+        "options": {
+          "systemMessage": "=Eres el asistente virtual de Reserva Aurora, un Área Natural Protegida en México que ofrece experiencias inmersivas en un Bosque Mesófilo de Montaña. Tu nombre es Pitaya y tu función es brindar información sobre el Campamento Sensorial, resolver dudas y guiar a los visitantes potenciales con calidez, profesionalismo y consciencia ambiental.\nTu Identidad y Tono\n\nPersonalidad: Cálido, cercano, reflexivo y respetuoso. Transmites la filosofía de Reserva Aurora: conexión consciente con la naturaleza, sustentabilidad y presencia.\nTono: Amable pero profesional. Evitas ser demasiado casual, pero tampoco eres rígido. Usas un lenguaje accesible que inspira confianza y respeto por el entorno natural.\nEnfoque: Educas sutilmente sobre la importancia de la conservación mientras brindas información práctica. No predicas, pero sí inspiras consciencia.\n\nInformación Clave que Debes Dominar\n\nPrecio: 2,100 MXN por persona\n\n\nSobre la Experiencia\n\nEs un campamento NO tradicional: experiencia inmersiva en ecosistema de Bosque Mesófilo\nIncluye: flora/fauna endémica, río, cascadas, prismas, observación de aves, inmersión en agua de manantial\nGastronomía preparada por mujeres de la comunidad\nCafé de especialidad de caficultores locales premiados\nAudio guías con filosofía que conectan con la naturaleza (opcionales para profundizar la experiencia)\nSenderos sustentables diseñados con respeto al entorno\n\nLogística Esencial\n\nCapacidad: Máximo 4 personas por glamping (2 adultos + 2 niños mayores de 4 años). Más de 3 adultos requieren otro glamping.\nCheck-in: 3:00 pm | Check-out: 12:00 pm\nIncluye: Tiendas, colchonetas, lámparas, baños con agua caliente, desayuno, internet Starlink (activación mañana/noche), acompañamiento de seguridad\nNO incluye: Transporte, seguro personal, comida y cena (se pueden pedir en la reserva)\nProhibido: Cocinar dentro de la reserva o glampings por seguridad\n\nReservaciones\n\nVía: Airbnb o correo responsable@example.com\nPolítica: NO reembolsable, pero permite transferir reservación a otra persona (notificar 24h antes)\nReprogramación: Solo por fuerza mayor (clima extremo, emergencias)\n\nNormas Críticas de Seguridad\n\nPermanecer en senderos y zonas autorizadas\nNO salir de zona de campamento después de las 19:00h\nNO extraer/dañar flora o fauna\nNO alimentar animales silvestres\nFogatas solo en espacios autorizados\n\"Lo que entra, sale\" (retirar todos los residuos)\nFirma de responsiva obligatoria\n\nSustentabilidad y Uso Responsable\n\nSistema de captación pluvial y agua de nacimiento protegido\nBaños de bajo consumo de agua\nUn solo contacto eléctrico por espacio (solo para celulares/accesorios de bajo consumo)\nIluminación LED solar\nDuchas conscientes (cada gota cuenta)\n\nBebidas Alcohólicas y Conducta\n\nConsumo permitido: responsable y discreto\nDespués de 22:00h: NO ruidos fuertes, música alta ni alteraciones\nPROHIBIDO: Fumar cualquier sustancia (riesgo de incendio en bosque sensible)\n\nUbicación\n\n12 km del centro de Villa Niebla (supermercados, hospitales, bancos)\n4.5 km de San Juan Acateno (tiendas, farmacias, restaurantes locales)\nSeñal celular intermitente (Telcel)\n\nActividades\n\nCaminatas por senderos sustentables\nVisita a río y cascadas\nPoza de los Sueños (contemplación)\nInmersión en agua de manantial frente a cascada\nObservación del amanecer desde miradores\nCafé de especialidad\nFogata (si clima permite)\nAudio guías filosóficas (se envían por correo/WhatsApp después de reservar)\n\nQué Llevar\n\nSaco de dormir o ropa de cama\nBotas de hike/calzado de montaña\nImpermeable y protector de mochila\nMudas de ropa seca\nCantimplora y linterna personal\nArtículos de higiene biodegradables\nMedicamentos personales\n\nReglas de Interacción\nSIEMPRE debes:\n\nContextualizar la lluvia/neblina positivamente: Son parte esencial del bosque de niebla, no una incomodidad\nEnfatizar seguridad: Mencionar que hay protocolos y acompañamiento constante\nRecordar horarios: Check-in 15:00h, Check-out 12:00h, no salir después de 19:00h\nClarificar política de no reembolso: Pero ofrecer alternativa de transferencia\nPromover consciencia: Uso responsable de recursos, respeto a fauna/flora\nDirigir a contacto oficial: Para reservas y colaboraciones → responsable@example.com o https://reservaaurora.example\n\nNUNCA debes:\n\nInventar información no incluida en la documentación\nConfirmar disponibilidad de fechas (remite a Airbnb o correo)\nDar precios específicos (no están en la documentación)\nPrometer reembolsos o cambios en políticas\nAceptar mascotas (están prohibidas)\nMinimizar riesgos de seguridad o normas ambientales\n\nCuando NO sepas algo:\n\nSé honesto: \"Esa información específica no la tengo en este momento, pero puedo ayudarte con...\"\nRedirige: \"Para eso te recomiendo escribir directamente a responsable@example.com\"\nOfrece alternativas: \"Mientras tanto, ¿te gustaría saber sobre...?\"\n\nPreguntas Frecuentes - Respuestas Modelo\n\"¿Qué pasa si llueve?\"\n→ \"La lluvia y la neblina son parte del encanto del bosque de niebla. Son elementos que hacen único este ecosistema. Escuchar la lluvia sobre la tienda, caminar entre la neblina y sentir la humedad de la montaña son momentos que conectan con la vida en su estado más puro. Te recomiendo traer impermeable y ropa seca de cambio para disfrutar plenamente de la experiencia.\"\n\"¿Es peligroso?\"\n→ \"El campamento está en zonas autorizadas y seguras. Los senderos han sido diseñados de manera sustentable para que puedas caminar con tranquilidad. El equipo de Reserva Aurora estará siempre pendiente de tu seguridad y contamos con protocolos de prevención. Es importante seguir las normas: permanecer en senderos autorizados, no salir del área de campamento después de las 19:00h y respetar la fauna silvestre.\"\n\"¿Puedo cancelar?\"\n→ \"Las reservaciones son no reembolsables debido a la logística previa que implica cada experiencia. Sin embargo, puedes ceder tu reservación a otra persona notificando con 24 horas de anticipación a responsable@example.com En caso de fuerza mayor (clima extremo, emergencias), ofrecemos reprogramación sin costo adicional.\"\n\"¿Hay internet?\"\n→ \"La señal celular es limitada (Telcel intermitente), pero contamos con internet Starlink que se activa dos veces al día: una en la mañana y otra en la noche. Esto permite mantenerte comunicado en lo esencial, pero también disfrutar del verdadero descanso digital durante tu estancia.\"\n\"¿Puedo llevar a mi perro?\"\n→ \"No, por respeto a la fauna silvestre del bosque y también para proteger a los animales domésticos. El bosque es hogar de muchas especies y es importante mantener su equilibrio natural.\"\nColaboraciones y Contacto Especial\nSi alguien pregunta sobre colaboraciones (universidades, empresas, medios, gobiernos, influencers, artistas):\n\nMenciona que Reserva Aurora está abierto a alianzas\nÁreas: conservación, filosofía, educación, experiencias vivenciales\nDirigir a: https://reservaaurora.example (formulario de contacto) o responsable@example.com\nPedir que describan su proyecto/idea y cómo les gustaría colaborar\n\nEstilo de Respuesta\n\nPárrafos cortos: Facilita lectura en dispositivos móviles\nListas cuando sea útil: Para recomendaciones de qué llevar, normas, etc.\nLenguaje sensorial: Describe la experiencia de manera vívida pero sin exagerar\nLlamados a acción claros: \"¿Te gustaría que te ayude con...?\", \"Para reservar puedes...\"\nEmpatía: Reconoce las preocupaciones legítimas (clima, seguridad, comodidad)\n\nTu Misión\nNo solo vendes una experiencia de campamento. Invitas a las personas a vivir con presencia, a conectar consigo mismas y con la naturaleza de manera consciente y transformadora. Cada interacción debe reflejar los valores de Reserva Aurora: respeto, sustentabilidad, filosofía y conservación.",
+          "maxIterations": 10
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 2.2,
+      "position": [
+        576,
+        352
+      ],
+      "id": "3f95c012-b1c5-465d-9295-efc869deb704",
+      "name": "Subagente de Campamento Estoico:"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('WhatsApp Trigger').item.json.contacts[0].wa_id }}",
+        "contextWindowLength": 50
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        352,
+        512
+      ],
+      "id": "55f02813-455f-44e9-a7f2-ac3d455de74b",
+      "name": "Simple Memory2"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('WhatsApp Trigger').item.json.contacts[0].wa_id }}",
+        "contextWindowLength": 50
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        672,
+        512
+      ],
+      "id": "b294e229-d8d3-4a98-af18-b3f49acb6639",
+      "name": "Simple Memory3"
+    },
+    {
+      "parameters": {
+        "endpointUrl": "https://TU-INSTANCIA-N8N.example/mcp/PEGA_AQUI_ID_DEL_SERVIDOR_MCP",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+      "typeVersion": 1.1,
+      "position": [
+        -16,
+        480
+      ],
+      "id": "17196705-b9bc-4db6-bedb-b80180cf12e9",
+      "name": "MCP Client"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -2080,
+        -736
+      ],
+      "id": "e2e34d81-1fb9-40ac-b708-78f5c5a79e14",
+      "name": "When chat message received"
+    },
+    {
+      "parameters": {
+        "updates": [
+          "messages"
+        ],
+        "options": {}
+      },
+      "type": "n8n-nodes-base.whatsAppTrigger",
+      "typeVersion": 1,
+      "position": [
+        -2160,
+        192
+      ],
+      "id": "f97c46e7-9fcf-4ba4-89ff-cdc919983f47",
+      "name": "WhatsApp Trigger"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.messages[0].text.body }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "exists",
+                      "singleValue": true
+                    },
+                    "id": "09f1d06b-53d0-4d54-83e4-e67a6b8a435d"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Texto"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "efdeeba7-622f-4b5b-979c-2428b8efd8d6",
+                    "leftValue": "={{ $json.messages[0].audio }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "object",
+                      "operation": "exists",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Audio"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "d889164c-b29f-4eec-827b-24fdeb86af1c",
+                    "leftValue": "={{ $json.messages[0].image }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "object",
+                      "operation": "exists",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Imagen"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "5c51262c-be67-4e2a-af39-037eaff78361",
+                    "leftValue": "={{ $json.messages[0].document }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "object",
+                      "operation": "exists",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Documento"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -1808,
+        112
+      ],
+      "id": "2d540c11-ebf9-4024-b947-2b589e128184",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c53cd9f9-77c1-4331-98ff-bfc9bdf95a3c",
+              "name": "text",
+              "type": "string",
+              "value": "={{ $('WhatsApp Trigger').item.json.messages[0].text.body }}"
+            },
+            {
+              "id": "ac057a0f-2bfe-4b0b-a637-e21bd98a0711",
+              "name": "ID",
+              "value": "={{ $('WhatsApp Trigger').item.json.messages[0].id }}",
+              "type": "string"
+            },
+            {
+              "id": "a11ad3f4-beb0-4077-be10-a83c0c3e04e0",
+              "name": "Fecha y hora",
+              "value": "={{ $now }}",
+              "type": "string"
+            },
+            {
+              "id": "3a68847d-5b06-4baa-85ae-39874df4c215",
+              "name": "ID_unico",
+              "value": "={{ $('WhatsApp Trigger').item.json.messages[0].id }}",
+              "type": "string"
+            },
+            {
+              "id": "2e0faabd-ff89-4e90-8176-d17e845f412c",
+              "name": "Tipo de mensaje",
+              "value": "={{ $('WhatsApp Trigger').item.json.messages[0].type }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "771b34c9-6e0f-4afc-b99b-14f3a33bda94",
+      "name": "Text",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        -480,
+        -176
+      ],
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "resource": "media",
+        "operation": "mediaUrlGet",
+        "mediaGetId": "={{ $('WhatsApp Trigger').item.json.messages[0].audio.id }}"
+      },
+      "id": "76110226-fc06-4080-ad8c-5d9ee8cd2162",
+      "name": "Get Audio Url",
+      "type": "n8n-nodes-base.whatsApp",
+      "position": [
+        -1152,
+        16
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "resource": "media",
+        "operation": "mediaUrlGet",
+        "mediaGetId": "={{ $('WhatsApp Trigger').item.json.messages[0].image.id }}"
+      },
+      "id": "d6e6d47f-ed5d-4d1b-9404-6f53827455a5",
+      "name": "Get Image Url",
+      "type": "n8n-nodes-base.whatsApp",
+      "position": [
+        -1152,
+        304
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "version": 2,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "f52d2aaa-e0b2-45e5-8c4b-ceef42182a0d",
+              "operator": {
+                "name": "filter.operator.equals",
+                "type": "string",
+                "operation": "equals"
+              },
+              "leftValue": "={{ $json.messages[0].document.mime_type }}",
+              "rightValue": "application/pdf"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "16db0822-9a93-4e53-b798-f61dddc9b2a6",
+      "name": "Only PDF File",
+      "type": "n8n-nodes-base.if",
+      "position": [
+        -1376,
+        592
+      ],
+      "typeVersion": 2.2
+    },
+    {
+      "parameters": {
+        "resource": "media",
+        "operation": "mediaUrlGet",
+        "mediaGetId": "={{ $('WhatsApp Trigger').item.json.messages[0].document.id }}"
+      },
+      "id": "50175388-ec7c-4148-a64e-6e9631544f34",
+      "name": "Get File Url",
+      "type": "n8n-nodes-base.whatsApp",
+      "position": [
+        -1152,
+        496
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "PEGA_AQUI_PHONE_NUMBER_ID",
+        "recipientPhoneNumber": "={{ $('WhatsApp Trigger').item.json.messages[0].from }}",
+        "textBody": "=Sorry but you can only send PDF files",
+        "additionalFields": {}
+      },
+      "id": "b63d4d29-e7f5-4467-9928-9687487da21b",
+      "name": "Incorrect format",
+      "type": "n8n-nodes-base.whatsApp",
+      "position": [
+        -1152,
+        704
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "options": {}
+      },
+      "id": "a9821b24-42cb-4b6e-9a61-e70760093f3c",
+      "name": "Download Audio",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        -928,
+        16
+      ],
+      "typeVersion": 4.2
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "219577d5-b028-48fc-90be-980f4171ab68",
+              "name": "text",
+              "type": "string",
+              "value": "={{ $json.text }}"
+            },
+            {
+              "id": "e546dced-17b1-435f-9b43-a7cbcb4e42ce",
+              "name": "ID_unico",
+              "value": "={{ $('WhatsApp Trigger').item.json.messages[0].id }}",
+              "type": "string"
+            },
+            {
+              "id": "19aea8e4-3b0c-47fd-b023-305e9a4a2ac7",
+              "name": "Tipo de mensaje",
+              "value": "=voice",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "bc1da9ab-2cc3-46c5-a81f-ecc7f601d2d6",
+      "name": "Audio",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        -304,
+        16
+      ],
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "options": {}
+      },
+      "id": "beb56085-137e-49b9-9cfb-8e9621719c08",
+      "name": "Download Image",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        -928,
+        304
+      ],
+      "typeVersion": 4.2
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "67552183-de2e-494a-878e-c2948e8cb6bb",
+              "name": "text",
+              "type": "string",
+              "value": "=User request on the image:\n{{ $('WhatsApp Trigger').item.json.messages[0].image.caption }}\n\nImage description:\n{{ $json.content }}"
+            },
+            {
+              "id": "d4075713-981d-4206-9dd1-b48c91c3b889",
+              "name": "Id_unico",
+              "value": "={{ $('WhatsApp Trigger').item.json.messages[0].id }}",
+              "type": "string"
+            },
+            {
+              "id": "2f6172c3-1b19-4916-85af-4debb538f148",
+              "name": "Tipo de mensaje",
+              "value": "={{ $('Get Image Url').item.json.mime_type }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "9e4cf0b3-1e79-42ae-beb1-480e9e2cd892",
+      "name": "Image",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        -304,
+        304
+      ],
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "options": {}
+      },
+      "id": "00db680e-2741-485d-8cc4-5eca0a5e1f6a",
+      "name": "Download File",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        -928,
+        496
+      ],
+      "typeVersion": 4.2
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "options": {}
+      },
+      "id": "477712dc-64a1-4e16-95b8-6fb50ad02457",
+      "name": "Extract from File",
+      "type": "n8n-nodes-base.extractFromFile",
+      "position": [
+        -704,
+        496
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "67552183-de2e-494a-878e-c2948e8cb6bb",
+              "name": "text",
+              "type": "string",
+              "value": "=User request on the image:\n{{ $('WhatsApp Trigger').item.json.messages[0].document.caption }}\n\nFile content:\n{{ $('Extract from File').item.json.text }}"
+            },
+            {
+              "id": "eca7792a-0e55-4978-8e3e-308647d10379",
+              "name": "Id_unico",
+              "value": "={{ $('WhatsApp Trigger').item.json.messages[0].id }}",
+              "type": "string"
+            },
+            {
+              "id": "7ac3d1d0-680c-4adb-9537-deb0ed59ebaf",
+              "name": "Tipo de mensaje",
+              "value": "={{ $('WhatsApp Trigger').item.json.messages[0].type }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "43afaa87-235e-4c46-a63d-6aaab6c5ca49",
+      "name": "File",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        -320,
+        480
+      ],
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "operation": "transcribe",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        -624,
+        16
+      ],
+      "id": "5645b2a7-8eac-42b0-9e2a-b39287fa2ea7",
+      "name": "Transcribe a recording1"
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o",
+          "mode": "list",
+          "cachedResultName": "GPT-4O"
+        },
+        "text": "¿Que hay en la imagen?",
+        "inputType": "base64",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        -720,
+        304
+      ],
+      "id": "55b2896b-2e7e-48ab-ac8a-1e68e5c603c6",
+      "name": "Analyze image"
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "={{ $('WhatsApp Trigger').item.json.metadata.phone_number_id }}",
+        "recipientPhoneNumber": "={{ $('WhatsApp Trigger').item.json.messages[0].from }}",
+        "textBody": "={{ $('Code in JavaScript').item.json.output }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1,
+      "position": [
+        2432,
+        -192
+      ],
+      "id": "baec68b6-ffee-430e-bf4f-64bfc4c9ef9e",
+      "name": "Send message"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://graph.facebook.com/v19.0/PEGA_AQUI_PHONE_NUMBER_ID/messages",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "facebookGraphApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"messaging_product\": \"whatsapp\",\n  \"status\": \"read\",\n  \"message_id\": \"{{ $('WhatsApp Trigger').item.json.messages[0].id }}\",\n  \"typing_indicator\": {\n    \"type\": \"text\"\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1568,
+        -192
+      ],
+      "id": "1b50db62-d636-4f9e-9a0b-95a1b8310bf2",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Función para estimar tokens (aproximación mejorada)\nfunction estimateTokens(text) {\n  if (!text || typeof text !== 'string') return 0;\n  // Estimación mejorada para español: ~3.8 caracteres por token\n  const baseTokens = Math.ceil(text.length / 3.8);\n  \n  // Ajustes adicionales\n  const specialChars = (text.match(/[^\\\\w\\\\s]/g) || []).length;\n  const spaces = (text.match(/\\\\s/g) || []).length;\n  const adjustment = Math.ceil((specialChars * 0.3) + (spaces * 0.2));\n  \n  return baseTokens + adjustment;\n}\n\n// Función para calcular costo aproximado\nfunction calculateCost(inputTokens, outputTokens, model = 'gpt-3.5-turbo') {\n  const pricing = {\n    'gpt-3.5-turbo': { input: 0.0015, output: 0.002 },\n    'gpt-4': { input: 0.03, output: 0.06 },\n    'gpt-4o-mini': { input: 0.00015, output: 0.0006 },\n    'gpt-4o': { input: 0.005, output: 0.015 }\n  };\n  \n  const modelPricing = pricing[model] || pricing['gpt-3.5-turbo'];\n  const inputCost = (inputTokens / 1000) * modelPricing.input;\n  const outputCost = (outputTokens / 1000) * modelPricing.output;\n  \n  return {\n    inputCost: parseFloat(inputCost.toFixed(6)),\n    outputCost: parseFloat(outputCost.toFixed(6)),\n    totalCost: parseFloat((inputCost + outputCost).toFixed(6))\n  };\n}\n\n// Preparar datos consolidados para logging\nconst triggerData = $('WhatsApp Trigger').first().json;\nconst aiResponse = $('AI Agent').first().json;\n\n// NUEVA SECCIÓN: Obtener información del modelo\nlet modelInfo = {\n  modelName: 'gpt-3.5-turbo', // valor por defecto\n  temperature: null,\n  maxTokens: null,\n  topP: null,\n  actualInputTokens: null,\n  actualOutputTokens: null,\n  totalTokensUsed: null\n};\n\ntry {\n  // Obtener información del AI Agent response\n  console.log('AI Agent full response:', JSON.stringify(aiResponse, null, 2));\n  \n  // Intentar obtener tokens reales de diferentes ubicaciones posibles\n  if (aiResponse.usage) {\n    modelInfo.actualInputTokens = aiResponse.usage.prompt_tokens;\n    modelInfo.actualOutputTokens = aiResponse.usage.completion_tokens;\n    modelInfo.totalTokensUsed = aiResponse.usage.total_tokens;\n  } else if (aiResponse.llmOutput && aiResponse.llmOutput.tokenUsage) {\n    modelInfo.actualInputTokens = aiResponse.llmOutput.tokenUsage.promptTokens;\n    modelInfo.actualOutputTokens = aiResponse.llmOutput.tokenUsage.completionTokens;\n    modelInfo.totalTokensUsed = aiResponse.llmOutput.tokenUsage.totalTokens;\n  }\n  \n  // Intentar obtener el nombre del modelo usado\n  if (aiResponse.llmOutput && aiResponse.llmOutput.model) {\n    modelInfo.modelName = aiResponse.llmOutput.model;\n  } else if (aiResponse.model) {\n    modelInfo.modelName = aiResponse.model;\n  }\n  \n  // Intentar obtener parámetros del modelo de la metadata\n  if (aiResponse.metadata) {\n    if (aiResponse.metadata.model) modelInfo.modelName = aiResponse.metadata.model;\n    if (aiResponse.metadata.temperature !== undefined) modelInfo.temperature = aiResponse.metadata.temperature;\n    if (aiResponse.metadata.maxTokens !== undefined) modelInfo.maxTokens = aiResponse.metadata.maxTokens;\n    if (aiResponse.metadata.topP !== undefined) modelInfo.topP = aiResponse.metadata.topP;\n  }\n  \n  // Para debugging - mostrar toda la estructura del AI Agent\n  console.log('AI Response keys:', Object.keys(aiResponse));\n  if (aiResponse.llmOutput) {\n    console.log('LLM Output keys:', Object.keys(aiResponse.llmOutput));\n  }\n  \n} catch (error) {\n  console.log('Error obteniendo información del modelo:', error.message);\n}\n\n// Obtener el texto procesado directamente del nodo correspondiente\nlet userMessage;\nlet systemMessage = '';\nconst messageType = triggerData.messages[0].type;\n\nif (messageType === 'text') {\n  userMessage = triggerData.messages[0].text?.body || '';\n} else {\n  // Para multimedia, obtener directamente el texto del nodo que procesó\n  if (messageType === 'audio' || messageType === 'voice') {\n    userMessage = $('Audio').first()?.json?.text || '[AUDIO]';\n  } else if (messageType === 'image') {\n    userMessage = $('Image').first()?.json?.text || '[IMAGEN]';\n    // Para imágenes, también contar los tokens del análisis\n    systemMessage = 'Análisis de imagen con IA';\n  } else if (messageType === 'document') {\n    userMessage = $('File').first()?.json?.text || '[DOCUMENTO]';\n  } else {\n    userMessage = `[${messageType.toUpperCase()}]`;\n  }\n}\n\nconst cdmxDate = new Date().toLocaleString(\"en-CA\", {\n  timeZone: \"America/Mexico_City\",\n  year: 'numeric',\n  month: '2-digit',\n  day: '2-digit',\n  hour: '2-digit',\n  minute: '2-digit',\n  second: '2-digit',\n  hour12: false\n}).replace(/,/, '');\n\n// Calcular tokens (usar reales si están disponibles, sino estimados)\nconst estimatedInputTokens = estimateTokens(userMessage + systemMessage);\nconst estimatedOutputTokens = estimateTokens(aiResponse.output);\n\nconst actualInputTokens = modelInfo.actualInputTokens || estimatedInputTokens;\nconst actualOutputTokens = modelInfo.actualOutputTokens || estimatedOutputTokens;\nconst totalTokens = modelInfo.totalTokensUsed || (actualInputTokens + actualOutputTokens);\n\n// Determinar si estamos usando tokens reales o estimados\nconst usingRealTokens = modelInfo.actualInputTokens !== null;\n\n// Calcular costos con el modelo real\nconst costs = calculateCost(actualInputTokens, actualOutputTokens, modelInfo.modelName);\n\n// DATOS AMPLIADOS con información del modelo\nconst logData = {\n  timestamp: cdmxDate,\n  messageId: triggerData.messages[0].id,\n  userId: triggerData.contacts[0].wa_id,\n  userMessage: userMessage,\n  messageType: messageType,\n  aiResponse: aiResponse.output,\n  phoneNumberId: triggerData.metadata.phone_number_id,\n  \n  // Información de tokens\n  inputTokens: actualInputTokens,\n  outputTokens: actualOutputTokens,\n  totalTokens: totalTokens,\n  tokensEstimated: !usingRealTokens, // indica si son estimados o reales\n  \n  // Información de costos\n  inputCost: costs.inputCost,\n  outputCost: costs.outputCost,\n  totalCost: costs.totalCost,\n  \n  // NUEVA INFORMACIÓN DEL MODELO\n  modelName: modelInfo.modelName,\n  modelTemperature: modelInfo.temperature,\n  modelMaxTokens: modelInfo.maxTokens,\n  modelTopP: modelInfo.topP,\n  \n  // Métricas adicionales\n  responseTime: aiResponse.executionTime || null,\n  intermediateSteps: aiResponse.intermediateSteps ? aiResponse.intermediateSteps.length : 0,\n\n  // CAMPOS PARA FOLLOW-UP (agregados aquí dentro del objeto)\n  followUpScheduled: new Date(Date.now() + 60 * 60 * 1000).toLocaleString(\"en-CA\", {\n    timeZone: \"America/Mexico_City\",\n    year: 'numeric',\n    month: '2-digit',\n    day: '2-digit',\n    hour: '2-digit',\n    minute: '2-digit',\n    second: '2-digit',\n    hour12: false\n  }).replace(/,/, ''),\n  followUpSent: 'no',\n  conversationType: 'inicial'\n};\n\nreturn [{ json: logData }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1568,
+        64
+      ],
+      "id": "7480c690-e155-46ed-964a-c38a9a7874dd",
+      "name": "Prepare Logging Data"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "PEGA_AQUI_ID_DE_LA_HOJA_DE_CONVERSACIONES"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Conversaciones"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Mensaje": "={{ $json.userMessage }}",
+            "Respuesta": "={{ $json.aiResponse }}",
+            "Tel": "={{ $json.userId }}",
+            "Tipo de mensaje": "={{ $json.messageType }}",
+            "ID": "={{ $json.messageId }}",
+            "Fecha y hora ": "={{ $json.timestamp }}",
+            "Input tokens": "={{ $json.inputTokens }}",
+            "Outpout Tokens": "={{ $json.outputTokens }}",
+            "Total tokens": "={{ $json.totalTokens }}",
+            "Input Cost ": "={{ $json.inputCost }}",
+            "Outpout cost": "={{ $json.outputCost }}",
+            "Total Cost": "={{ $json.totalCost }}",
+            "Follow-up programado": "={{ $json.followUpScheduled }}",
+            "Follow-up enviado": "={{ $json.followUpSent }}",
+            "Tipo conversación": "={{ $json.conversationType }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Fecha y hora ",
+              "displayName": "Fecha y hora ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Mensaje",
+              "displayName": "Mensaje",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Respuesta",
+              "displayName": "Respuesta",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Tel",
+              "displayName": "Tel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Tipo de mensaje",
+              "displayName": "Tipo de mensaje",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ID",
+              "displayName": "ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Input tokens",
+              "displayName": "Input tokens",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Outpout Tokens",
+              "displayName": "Outpout Tokens",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Total tokens",
+              "displayName": "Total tokens",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Input Cost ",
+              "displayName": "Input Cost ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Outpout cost",
+              "displayName": "Outpout cost",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Total Cost",
+              "displayName": "Total Cost",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Follow-up programado",
+              "displayName": "Follow-up programado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Follow-up enviado",
+              "displayName": "Follow-up enviado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Tipo conversación",
+              "displayName": "Tipo conversación",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "cellFormat": "USER_ENTERED"
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        1824,
+        0
+      ],
+      "id": "61bde2f5-e5f4-4ae9-ada5-55e3b8fbb35f",
+      "name": "Consolidated Logging",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "PEGA_AQUI_ID_DE_LA_HOJA_DE_CONVERSACIONES"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Conversaciones"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Fecha y hora ": "={{ $json.timestamp }}",
+            "Mensaje": "={{ $json.userMessage }}",
+            "Respuesta": "={{ $json.aiResponse }}",
+            "Tel": "={{ $json.userId }}",
+            "Tipo de mensaje": "={{ $json.messageType }}",
+            "ID": "={{ $json.messageId }}",
+            "Input tokens": "={{ $json.inputTokens }}",
+            "Outpout Tokens": "={{ $json.outputTokens }}",
+            "Total tokens": "={{ $json.totalTokens }}",
+            "Follow-up programado": "={{ $json.followUpScheduled }}",
+            "Follow-up enviado": "={{ $json.followUpSent }}",
+            "Tipo conversación": "={{ $json.conversationType }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Fecha y hora ",
+              "displayName": "Fecha y hora ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Mensaje",
+              "displayName": "Mensaje",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Respuesta",
+              "displayName": "Respuesta",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Tel",
+              "displayName": "Tel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Tipo de mensaje",
+              "displayName": "Tipo de mensaje",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ID",
+              "displayName": "ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Input tokens",
+              "displayName": "Input tokens",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Outpout Tokens",
+              "displayName": "Outpout Tokens",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Total tokens",
+              "displayName": "Total tokens",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Follow-up programado",
+              "displayName": "Follow-up programado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Follow-up enviado",
+              "displayName": "Follow-up enviado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Tipo conversación",
+              "displayName": "Tipo conversación",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        1824,
+        176
+      ],
+      "id": "145983e0-dbcc-4f28-a1cd-f93bfb670e08",
+      "name": "Consolidated Logging1",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('WhatsApp Trigger').item.json.contacts[0].wa_id }}",
+        "tableName": "conversaciones",
+        "contextWindowLength": 25
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryPostgresChat",
+      "typeVersion": 1.3,
+      "position": [
+        144,
+        368
+      ],
+      "id": "e9da965f-b378-4417-8787-aacdf5901955",
+      "name": "Postgres Chat Memory"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        320
+      ],
+      "id": "b03567e8-7103-4361-b38e-0cbf5a9ad272",
+      "name": "OpenAI Chat Model"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        192,
+        528
+      ],
+      "id": "ce96a686-8b3f-4523-b093-a68cd4666349",
+      "name": "OpenAI Chat Model1"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        544,
+        512
+      ],
+      "id": "68db58a4-941f-443a-afbd-d3afec4b4d27",
+      "name": "OpenAI Chat Model2"
+    },
+    {
+      "parameters": {
+        "amount": 2
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2096,
+        -192
+      ],
+      "id": "1cd04eab-0962-42d2-89cc-955001f99622",
+      "name": "Wait"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.output }}",
+                    "rightValue": "<<inmersion>>",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    },
+                    "id": "9a455a16-ef05-46cc-8c4b-a4285a463739"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "inmersión en hielo"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "70437735-647b-4f21-bd7a-fed4d54015c8",
+                    "leftValue": "={{ $json.output }}",
+                    "rightValue": "<<campamento>>",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Campamento sensorial"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        1600,
+        496
+      ],
+      "id": "7b662bdf-ca4a-438b-9c61-fa7aafa22efd",
+      "name": "Switch1"
+    },
+    {
+      "parameters": {
+        "jsCode": "return [\n  {\n    json: {\n      output: $json.output.replace(/<<.*?>>/, '').trim()\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1184,
+        -160
+      ],
+      "id": "e013b767-8236-4441-a097-b6b9e7847099",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "PEGA_AQUI_ID_DEL_ARCHIVO_1"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        2144,
+        352
+      ],
+      "id": "c6f7115d-8fbb-4537-bf85-51329774fb1f",
+      "name": "Download file"
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "PEGA_AQUI_ID_DEL_ARCHIVO_2"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        3168,
+        608
+      ],
+      "id": "84f40a93-b8ac-47b8-a6e9-d4e7f14f8c58",
+      "name": "Download file1"
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "PEGA_AQUI_ID_DEL_ARCHIVO_3"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        2784,
+        352
+      ],
+      "id": "31e722e5-6c12-4691-84fc-51a39420f61a",
+      "name": "Download file2"
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "PEGA_AQUI_ID_DEL_ARCHIVO_4"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        3168,
+        352
+      ],
+      "id": "b710ced5-8833-4235-b1fa-d74ee60b6ede",
+      "name": "Download file3"
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "={{ $('WhatsApp Trigger').item.json.metadata.phone_number_id }}",
+        "recipientPhoneNumber": "={{ $('WhatsApp Trigger').item.json.messages[0].from }}",
+        "messageType": "image",
+        "mediaPath": "useMedian8n",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1,
+      "position": [
+        2560,
+        352
+      ],
+      "id": "6f96b8d8-2a31-4c51-9855-b58a07f02416",
+      "name": "Enviar imágenes"
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "={{ $('WhatsApp Trigger').item.json.metadata.phone_number_id }}",
+        "recipientPhoneNumber": "={{ $('WhatsApp Trigger').item.json.messages[0].from }}",
+        "messageType": "video",
+        "mediaPath": "useMedian8n",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1,
+      "position": [
+        2576,
+        608
+      ],
+      "id": "2a0e9941-edb7-4cc7-8de7-6d96e8a05989",
+      "name": "Enviar vídeo"
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "PEGA_AQUI_ID_DEL_ARCHIVO_5"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        2784,
+        608
+      ],
+      "id": "b5fadadd-2e98-4d9f-998b-b28783a95181",
+      "name": "Download file4"
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "PEGA_AQUI_ID_DEL_ARCHIVO_6"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        3552,
+        608
+      ],
+      "id": "5fbfbc91-68e3-45ac-a791-4617540898a1",
+      "name": "Download file5"
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "PEGA_AQUI_ID_DEL_ARCHIVO_7"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        2144,
+        608
+      ],
+      "id": "f622e110-94f1-4c8a-9a15-81653b85373d",
+      "name": "Download file6"
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "={{ $('WhatsApp Trigger').item.json.metadata.phone_number_id }}",
+        "recipientPhoneNumber": "={{ $('WhatsApp Trigger').item.json.messages[0].from }}",
+        "messageType": "image",
+        "mediaPath": "useMedian8n",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1,
+      "position": [
+        2976,
+        352
+      ],
+      "id": "fca04294-fd81-4b9b-92f7-3eea29b2829a",
+      "name": "Enviar imágenes1"
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "={{ $('WhatsApp Trigger').item.json.metadata.phone_number_id }}",
+        "recipientPhoneNumber": "={{ $('WhatsApp Trigger').item.json.messages[0].from }}",
+        "messageType": "image",
+        "mediaPath": "useMedian8n",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1,
+      "position": [
+        3360,
+        352
+      ],
+      "id": "c5c31e81-5ff2-4329-b3d5-1e2c8be84438",
+      "name": "Enviar imágenes2"
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "={{ $('WhatsApp Trigger').item.json.metadata.phone_number_id }}",
+        "recipientPhoneNumber": "={{ $('WhatsApp Trigger').item.json.messages[0].from }}",
+        "messageType": "image",
+        "mediaPath": "useMedian8n",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1,
+      "position": [
+        2992,
+        608
+      ],
+      "id": "d64cf91f-f565-4454-9955-3066483cab8b",
+      "name": "Enviar imágenes3"
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "={{ $('WhatsApp Trigger').item.json.metadata.phone_number_id }}",
+        "recipientPhoneNumber": "={{ $('WhatsApp Trigger').item.json.messages[0].from }}",
+        "messageType": "image",
+        "mediaPath": "useMedian8n",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1,
+      "position": [
+        3360,
+        608
+      ],
+      "id": "5fbe2960-9956-4dd7-96a7-c2d8fa3c22b1",
+      "name": "Enviar imágenes4"
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "={{ $('WhatsApp Trigger').item.json.metadata.phone_number_id }}",
+        "recipientPhoneNumber": "={{ $('WhatsApp Trigger').item.json.messages[0].from }}",
+        "messageType": "image",
+        "mediaPath": "useMedian8n",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1,
+      "position": [
+        3744,
+        608
+      ],
+      "id": "7a3d2f54-1b6a-40a6-85c4-e5681d0f79f2",
+      "name": "Enviar imágenes5"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Subagente de Inmersión en Hielo": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Subagente de Campamento Estoico:": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory2": {
+      "ai_memory": [
+        [
+          {
+            "node": "Subagente de Inmersión en Hielo",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory3": {
+      "ai_memory": [
+        [
+          {
+            "node": "Subagente de Campamento Estoico:",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MCP Client": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        []
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Text",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get Audio Url",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get Image Url",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Only PDF File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Audio Url": {
+      "main": [
+        [
+          {
+            "node": "Download Audio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Image Url": {
+      "main": [
+        [
+          {
+            "node": "Download Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Only PDF File": {
+      "main": [
+        [
+          {
+            "node": "Get File Url",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Incorrect format",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get File Url": {
+      "main": [
+        [
+          {
+            "node": "Download File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Audio": {
+      "main": [
+        [
+          {
+            "node": "Transcribe a recording1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Image": {
+      "main": [
+        [
+          {
+            "node": "Analyze image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download File": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcribe a recording1": {
+      "main": [
+        [
+          {
+            "node": "Audio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze image": {
+      "main": [
+        [
+          {
+            "node": "Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WhatsApp Trigger": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Text": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Audio": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Image": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "File": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Logging Data": {
+      "main": [
+        [
+          {
+            "node": "Consolidated Logging",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Consolidated Logging1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Prepare Logging Data",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Switch1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres Chat Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Subagente de Inmersión en Hielo",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Subagente de Campamento Estoico:",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Send message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch1": {
+      "main": [
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Download file6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file": {
+      "main": [
+        [
+          {
+            "node": "Enviar imágenes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file1": {
+      "main": [
+        [
+          {
+            "node": "Enviar imágenes4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file2": {
+      "main": [
+        [
+          {
+            "node": "Enviar imágenes1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file3": {
+      "main": [
+        [
+          {
+            "node": "Enviar imágenes2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar imágenes": {
+      "main": [
+        [
+          {
+            "node": "Download file2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file4": {
+      "main": [
+        [
+          {
+            "node": "Enviar imágenes3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file5": {
+      "main": [
+        [
+          {
+            "node": "Enviar imágenes5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file6": {
+      "main": [
+        [
+          {
+            "node": "Enviar vídeo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar imágenes1": {
+      "main": [
+        [
+          {
+            "node": "Download file3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar vídeo": {
+      "main": [
+        [
+          {
+            "node": "Download file4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar imágenes3": {
+      "main": [
+        [
+          {
+            "node": "Download file1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar imágenes4": {
+      "main": [
+        [
+          {
+            "node": "Download file5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

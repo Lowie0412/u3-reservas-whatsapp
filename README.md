@@ -13,3 +13,6 @@ Exportados desde n8n sin credenciales. Se reemplazaron por marcadores los identi
 
 ## Cómo importarlo
 En n8n: Workflows, menú, Import from file. Después asigna tus propias credenciales y reemplaza los marcadores (`SHEET_ID`, `PHONE_NUMBER_ID`, `DRIVE_FILE_ID`, `CREDENTIAL_ID`, `responsable@example.com`, `TU-INSTANCIA`).
+
+## Demostración
+`Demo_U3_Reservas_WhatsApp.mp4`: recorrido de 40 segundos armado con capturas reales de las pruebas (no es una grabación en vivo): conversación, correo de aprobación, confirmación, registro en la hoja, rechazo y modelo de respaldo.
